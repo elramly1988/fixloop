@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d">
+  <title id="t">fixloop architecture</title>
+  <desc id="d">A bug report goes to an isolated git worktree, then a fix agent reproduces and fixes it, fixloop runs the tests, deploys a fresh build, an independent verify agent checks it, and on pass a pull request is opened. Failures loop back to the fix agent up to three times.</desc>
+  <style>
+    :root {
+      --bg: #ffffff; --ink: #141414; --ink2: #55554f; --ink3: #8c8c86; --line: #d9d8d2; --box: #fafaf8;
+      --agent: #fff3ec; --agentLine: #d9774b; --agentInk: #a4461d; --ok: #12a150; --bad: #d23c2a; --wire: #6b6b66;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f0f10; --ink: #ededea; --ink2: #b0b0aa; --ink3: #7a7a74; --line: #34343a; --box: #17171a;
+        --agent: #2a1a12; --agentLine: #e0875c; --agentInk: #f0a37f; --ok: #34d399; --bad: #f2705f; --wire: #8a8a84; }
+    }
+    .bg { fill: var(--bg); }
+    .box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+    .agent { fill: var(--agent); stroke: var(--agentLine); stroke-width: 2; }
+    .n { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink3); letter-spacing: .08em; }
+    .agent-n { fill: var(--agentInk); }
+    .h { font: 650 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); letter-spacing: -.01em; }
+    .s { font: 400 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .m { font: 400 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink3); }
+    .title { font: 700 26px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); letter-spacing: -.02em; }
+    .sub { font: 400 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .wire { fill: none; stroke: var(--wire); stroke-width: 2; }
+    .ok { fill: none; stroke: var(--ok); stroke-width: 2.2; }
+    .bad { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 5; }
+    .lbl { font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .lok { fill: var(--ok); } .lbad { fill: var(--bad); }
+    .pill { fill: var(--bg); }
+    .note { font: 400 13.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .note b { font-weight: 650; fill: var(--ink); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wire)"/></marker>
+    <marker id="aok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker>
+    <marker id="abad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="700" rx="0"/>
+
+  <text class="title" x="40" y="56">fixloop</text>
+  <text class="sub" x="148" y="56">bug report in · verified pull request out</text>
+
+  <!-- ROW 1 -->
+  <g>
+    <rect class="box" x="40" y="130" width="210" height="150" rx="14"/>
+    <text class="n" x="62" y="160">01 · PORTAL</text>
+    <text class="h" x="62" y="190">Bug report</text>
+    <text class="s" x="62" y="214">Tester writes steps,</text>
+    <text class="s" x="62" y="234">expected vs actual</text>
+    <text class="m" x="62" y="262">POST /api/bugs</text>
+  </g>
+  <g>
+    <rect class="box" x="300" y="130" width="210" height="150" rx="14"/>
+    <text class="n" x="322" y="160">02 · ISOLATE</text>
+    <text class="h" x="322" y="190">Git worktree</text>
+    <text class="s" x="322" y="214">Own checkout + branch;</text>
+    <text class="s" x="322" y="234">main is never touched</text>
+    <text class="m" x="322" y="262">fixloop/bug-N</text>
+  </g>
+  <g>
+    <rect class="agent" x="560" y="130" width="300" height="150" rx="14"/>
+    <text class="n agent-n" x="582" y="160">03 · AI AGENT</text>
+    <text class="h" x="582" y="190">Fix agent</text>
+    <text class="s" x="582" y="214">Reproduces in a real browser,</text>
+    <text class="s" x="582" y="234">finds root cause, fixes, adds a test</text>
+    <text class="m" x="582" y="262">claude -p · Playwright MCP · tests</text>
+  </g>
+  <g>
+    <rect class="box" x="910" y="130" width="250" height="150" rx="14"/>
+    <text class="n" x="932" y="160">04 · GATE</text>
+    <text class="h" x="932" y="190">Test suite</text>
+    <text class="s" x="932" y="214">Run by fixloop itself,</text>
+    <text class="s" x="932" y="234">not the agent's word for it</text>
+    <text class="m" x="932" y="262">npm test</text>
+  </g>
+
+  <!-- ROW 2 (reads right to left) -->
+  <g>
+    <rect class="box" x="910" y="420" width="250" height="150" rx="14"/>
+    <text class="n" x="932" y="450">05 · DEPLOY</text>
+    <text class="h" x="932" y="480">Fresh build</text>
+    <text class="s" x="932" y="504">Fixed branch started</text>
+    <text class="s" x="932" y="524">on its own port</text>
+    <text class="m" x="932" y="552">PORT=51xx</text>
+  </g>
+  <g>
+    <rect class="agent" x="560" y="420" width="300" height="150" rx="14"/>
+    <text class="n agent-n" x="582" y="450">06 · AI AGENT · CLEAN CONTEXT</text>
+    <text class="h" x="582" y="480">Verify agent</text>
+    <text class="s" x="582" y="504">Never sees code or diff; follows the</text>
+    <text class="s" x="582" y="524">original steps, tries to break it</text>
+    <text class="m" x="582" y="552">browser only · empty directory</text>
+  </g>
+  <g>
+    <rect class="box" x="40" y="420" width="300" height="150" rx="14"/>
+    <text class="n" x="62" y="450">07 · SHIP</text>
+    <text class="h" x="62" y="480">Pull request</text>
+    <text class="s" x="62" y="504">Root cause, fix, test, before/after</text>
+    <text class="s" x="62" y="524">screenshots, time and cost</text>
+    <text class="m" x="62" y="552">a human merges</text>
+  </g>
+
+  <!-- forward wires -->
+  <path class="wire" d="M250 205H292" marker-end="url(#a)"/>
+  <path class="wire" d="M510 205H552" marker-end="url(#a)"/>
+  <path class="ok" d="M860 205H902" marker-end="url(#aok)"/>
+  <path class="ok" d="M1035 280V412" marker-end="url(#aok)"/>
+  <rect class="pill" x="1047" y="334" width="40" height="22" rx="4"/>
+  <text class="lbl lok" x="1050" y="350">pass</text>
+  <path class="wire" d="M910 495H868" marker-end="url(#a)"/>
+  <path class="ok" d="M560 495H348" marker-end="url(#aok)"/>
+  <rect class="pill" x="430" y="470" width="44" height="20" rx="4"/>
+  <text class="lbl lok" x="436" y="485">pass</text>
+
+  <!-- failure loops -->
+  <path class="bad" d="M710 420V288" marker-end="url(#abad)"/>
+  <rect class="pill" x="722" y="336" width="196" height="40" rx="4"/>
+  <text class="lbl lbad" x="726" y="352">fail → feedback to fix agent</text>
+  <text class="lbl lbad" x="726" y="370">retry, max 3 attempts</text>
+  <path class="bad" d="M1035 130V100H770V122" marker-end="url(#abad)"/>
+  <rect class="pill" x="872" y="90" width="118" height="20" rx="4"/>
+  <text class="lbl lbad" x="878" y="105">tests fail → retry</text>
+
+  <!-- footer notes -->
+  <line x1="40" y1="612" x2="1160" y2="612" stroke="var(--line)" stroke-width="1"/>
+  <rect x="40" y="636" width="16" height="16" rx="4" class="box"/>
+  <text class="note" x="64" y="649">deterministic step, run by fixloop</text>
+  <rect x="312" y="636" width="16" height="16" rx="4" class="agent"/>
+  <text class="note" x="336" y="649">AI agent: headless Claude Code · your subscription or any API provider</text>
+  <text class="note" x="905" y="649" text-anchor="start">Live progress streams to the portal (SSE)</text>
+</svg>

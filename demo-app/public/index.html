@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todos</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 520px; margin: 48px auto; padding: 0 16px; color: #1a1a1a; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  form { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+  button { padding: 10px 14px; border: 0; border-radius: 8px; background: #1a1a1a; color: #fff; font: inherit; cursor: pointer; }
+  ul { list-style: none; padding: 0; margin: 20px 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+  li span { flex: 1; }
+  li.done span { text-decoration: line-through; color: #888; }
+  li button { background: none; color: #c0392b; padding: 4px 8px; }
+  #count { color: #666; }
+</style>
+</head>
+<body>
+  <h1>Todos</h1>
+  <form id="add"><input type="text" id="title" placeholder="What needs doing?" aria-label="New todo"><button>Add</button></form>
+  <ul id="list"></ul>
+  <p id="count"></p>
+  <script src="/app.js"></script>
+</body>
+</html>

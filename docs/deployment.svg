@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-labelledby="t d">
+  <title id="t">fixloop deployment: the big picture</title>
+  <desc id="d">Testers use the portal on the fixloop server. The server runs the portal, the worker, git worktrees, preview app instances, two Claude Code sessions and Playwright with headless Chromium. Model calls go to one configurable provider: a local Claude subscription, the Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry, or any Anthropic-compatible gateway. Fixes are pushed to GitHub as pull requests, reviewed by a developer and shipped by the existing CI/CD.</desc>
+  <style>
+    :root {
+      --bg: #ffffff; --ink: #141414; --ink2: #55554f; --ink3: #8c8c86; --line: #d9d8d2; --box: #fafaf8; --wrap: #f3f2ee;
+      --agent: #fff3ec; --agentLine: #d9774b; --agentInk: #a4461d; --wire: #6b6b66; --ok: #12a150; --okBg: #e6f6ec;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f0f10; --ink: #ededea; --ink2: #b0b0aa; --ink3: #7a7a74; --line: #34343a; --box: #17171a; --wrap: #131316;
+        --agent: #2a1a12; --agentLine: #e0875c; --agentInk: #f0a37f; --wire: #8a8a84; --ok: #34d399; --okBg: #0f2a1b; }
+    }
+    .bg { fill: var(--bg); }
+    .wrap { fill: var(--wrap); stroke: var(--line); stroke-width: 1.5; }
+    .box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+    .ext { fill: var(--box); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .agent { fill: var(--agent); stroke: var(--agentLine); stroke-width: 2; }
+    .def { fill: var(--okBg); stroke: var(--ok); stroke-width: 1.5; }
+    .title { font: 700 26px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); letter-spacing: -.02em; }
+    .sub { font: 400 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .cap { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink3); letter-spacing: .08em; }
+    .capA { fill: var(--agentInk); } .capOk { fill: var(--ok); }
+    .hh { font: 700 19px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); letter-spacing: -.01em; }
+    .h { font: 650 15.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); }
+    .s { font: 400 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .m { font: 400 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink3); }
+    .wire { fill: none; stroke: var(--wire); stroke-width: 2; }
+    .dash { fill: none; stroke: var(--wire); stroke-width: 2; stroke-dasharray: 6 5; }
+    .lbl { font: 600 12.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+    .pill { fill: var(--bg); }
+    .note { font: 400 13.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink2); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wire)"/></marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="780"/>
+  <text class="title" x="40" y="56">fixloop</text>
+  <text class="sub" x="148" y="56">the big picture: what runs where</text>
+
+  <!-- PEOPLE -->
+  <rect class="box" x="40" y="150" width="200" height="110" rx="14"/>
+  <text class="cap" x="60" y="178">PEOPLE</text>
+  <text class="h" x="60" y="204">Tester</text>
+  <text class="s" x="60" y="226">files bugs in plain</text>
+  <text class="s" x="60" y="244">language, in a browser</text>
+
+  <rect class="box" x="40" y="585" width="200" height="110" rx="14"/>
+  <text class="cap" x="60" y="613">PEOPLE</text>
+  <text class="h" x="60" y="639">Developer</text>
+  <text class="s" x="60" y="661">reviews the PR and</text>
+  <text class="s" x="60" y="679">decides to merge</text>
+
+  <!-- FIXLOOP SERVER -->
+  <rect class="wrap" x="290" y="110" width="560" height="425" rx="18"/>
+  <text class="cap" x="312" y="138">YOUR SERVER</text>
+  <text class="hh" x="312" y="164">fixloop server</text>
+  <text class="s" x="452" y="164">VPS · cloud VM · CI runner · laptop</text>
+
+  <rect class="box" x="312" y="185" width="250" height="72" rx="10"/>
+  <text class="h" x="330" y="213">Portal + API</text>
+  <text class="m" x="330" y="236">:4747 · live updates (SSE)</text>
+
+  <rect class="box" x="578" y="185" width="250" height="72" rx="10"/>
+  <text class="h" x="596" y="213">Worker / pipeline</text>
+  <text class="m" x="596" y="236">queue · retries · test gate</text>
+
+  <rect class="box" x="312" y="270" width="250" height="72" rx="10"/>
+  <text class="h" x="330" y="298">Git worktrees</text>
+  <text class="m" x="330" y="321">one branch per bug</text>
+
+  <rect class="box" x="578" y="270" width="250" height="72" rx="10"/>
+  <text class="h" x="596" y="298">Preview app instances</text>
+  <text class="m" x="596" y="321">:51xx · fresh build per try</text>
+
+  <rect class="agent" x="312" y="355" width="250" height="72" rx="10"/>
+  <text class="h" x="330" y="383">Claude Code · fix</text>
+  <text class="m" x="330" y="406">headless · code + browser</text>
+
+  <rect class="agent" x="578" y="355" width="250" height="72" rx="10"/>
+  <text class="h" x="596" y="383">Claude Code · verify</text>
+  <text class="m" x="596" y="406">clean context · browser only</text>
+
+  <rect class="box" x="312" y="440" width="516" height="72" rx="10"/>
+  <text class="h" x="330" y="468">Playwright MCP + headless Chromium</text>
+  <text class="m" x="330" y="491">both agents test the preview app like a real user · screenshots</text>
+
+  <!-- MODEL PROVIDERS -->
+  <rect class="wrap" x="900" y="110" width="260" height="425" rx="18"/>
+  <text class="cap" x="920" y="138">MODEL PROVIDER</text>
+  <text class="hh" x="920" y="164">Pick one in config</text>
+
+  <rect class="def" x="914" y="185" width="232" height="58" rx="10"/>
+  <text class="h" x="930" y="209">Your local Claude Code</text>
+  <text class="m capOk" x="930" y="229">default · its login, key or gateway</text>
+
+  <rect class="box" x="914" y="252" width="232" height="40" rx="10"/>
+  <text class="h" x="930" y="277">Subscription · Anthropic API</text>
+  <rect class="box" x="914" y="300" width="232" height="40" rx="10"/>
+  <text class="h" x="930" y="325">Amazon Bedrock</text>
+  <rect class="box" x="914" y="348" width="232" height="40" rx="10"/>
+  <text class="h" x="930" y="373">Google Vertex AI</text>
+  <rect class="box" x="914" y="396" width="232" height="40" rx="10"/>
+  <text class="h" x="930" y="421">Microsoft Foundry</text>
+
+  <rect class="box" x="914" y="444" width="232" height="72" rx="10"/>
+  <text class="h" x="930" y="467">Any compatible gateway</text>
+  <text class="m" x="930" y="486">DeepSeek · Kimi · OpenRouter</text>
+  <text class="m" x="930" y="503">LiteLLM → GPT, Gemini, Ollama</text>
+
+  <!-- GITHUB + CI -->
+  <rect class="box" x="290" y="585" width="560" height="110" rx="14"/>
+  <text class="cap" x="312" y="613">CODE HOST</text>
+  <text class="h" x="312" y="639">GitHub repository</text>
+  <text class="s" x="312" y="661">branch fixloop/bug-N + pull request with root cause, test,</text>
+  <text class="s" x="312" y="679">before/after screenshots, time and cost</text>
+
+  <rect class="ext" x="900" y="585" width="260" height="110" rx="14"/>
+  <text class="cap" x="920" y="613">ALREADY YOURS</text>
+  <text class="h" x="920" y="639">Your CI/CD</text>
+  <text class="s" x="920" y="661">staging → production</text>
+  <text class="s" x="920" y="679">after a human merges</text>
+
+  <!-- WIRES -->
+  <path class="wire" d="M240 221H304" marker-end="url(#a)"/>
+  <rect class="pill" x="250" y="196" width="46" height="18" rx="4"/>
+  <text class="lbl" x="254" y="210">HTTPS</text>
+
+  <path class="wire" d="M828 391H892" marker-end="url(#a)"/>
+  <rect class="pill" x="836" y="356" width="58" height="34" rx="4"/>
+  <text class="lbl" x="840" y="370">model</text>
+  <text class="lbl" x="840" y="386">calls</text>
+
+  <path class="wire" d="M570 535V577" marker-end="url(#a)"/>
+  <rect class="pill" x="582" y="547" width="140" height="18" rx="4"/>
+  <text class="lbl" x="586" y="561">git push · open PR</text>
+
+  <path class="wire" d="M290 640H248" marker-end="url(#a)"/>
+  <rect class="pill" x="247" y="614" width="42" height="18" rx="4"/>
+  <text class="lbl" x="250" y="628">review</text>
+
+  <path class="dash" d="M850 640H892" marker-end="url(#a)"/>
+  <rect class="pill" x="849" y="614" width="48" height="18" rx="4"/>
+  <text class="lbl" x="851" y="628">merge</text>
+
+  <!-- FOOTER -->
+  <line x1="40" y1="726" x2="1160" y2="726" stroke="var(--line)" stroke-width="1"/>
+  <text class="note" x="40" y="756">Only two things leave your server: model calls to the provider you choose, and the branch + PR to GitHub.</text>
+  <text class="note" x="1160" y="756" text-anchor="end">Fully on-prem: gateway → a local model.</text>
+</svg>

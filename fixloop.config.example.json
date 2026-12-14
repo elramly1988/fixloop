@@ -1,0 +1,73 @@
+{
+  "repo": "./.demo/todo-app",
+  "baseBranch": "main",
+  "worktreeRoot": "./.fixloop/worktrees",
+  "runsDir": "./.fixloop/runs",
+  "port": 4747,
+  "app": {
+    "install": "",
+    "start": "node server.js",
+    "healthPath": "/",
+    "portRangeStart": 5100
+  },
+  "testCommand": "node --test test/*.test.js",
+  "engine": {
+    "type": "claude-code",
+    "provider": {
+      "type": "local"
+    },
+    "claudeBin": "claude",
+    "model": "opus",
+    "maxBudgetUsdPerRun": 3,
+    "timeoutMinutes": 20,
+    "playwrightMcp": "@playwright/mcp@latest"
+  },
+  "maxAttempts": 3,
+  "github": {
+    "owner": "",
+    "repo": "",
+    "tokenEnv": "GITHUB_TOKEN",
+    "commitEvidence": true
+  },
+  "providerExamples": {
+    "_note": "Copy one of these into engine.provider. The harness stays Claude Code; only the model source changes.",
+    "local": {
+      "type": "local",
+      "cleanEnv": false
+    },
+    "subscription": {
+      "type": "subscription"
+    },
+    "anthropicApi": {
+      "type": "anthropic",
+      "apiKeyEnv": "ANTHROPIC_API_KEY"
+    },
+    "bedrock": {
+      "type": "bedrock",
+      "region": "us-east-1"
+    },
+    "vertex": {
+      "type": "vertex",
+      "region": "global",
+      "projectId": "my-gcp-project"
+    },
+    "deepseek": {
+      "type": "gateway",
+      "baseUrl": "https://api.deepseek.com/anthropic",
+      "tokenEnv": "DEEPSEEK_API_KEY",
+      "_model": "deepseek-chat"
+    },
+    "kimi": {
+      "type": "gateway",
+      "baseUrl": "https://api.moonshot.ai/anthropic",
+      "tokenEnv": "MOONSHOT_API_KEY",
+      "_model": "kimi-k2"
+    },
+    "litellm": {
+      "type": "gateway",
+      "baseUrl": "http://localhost:4000",
+      "tokenEnv": "LITELLM_KEY",
+      "_model": "any model your proxy routes: gpt-*, gemini-*, ollama/*"
+    }
+  }
+}

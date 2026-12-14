@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fixloop</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M9 17l4.5 4.5L23 11' stroke='%2334d399' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #fff; --ink: #141414; --ink-2: #5b5b57; --ink-3: #9a9a94;
+    --line: #e6e5e0; --soft: #f0efeb;
+    --ok: #12a150; --ok-bg: #e6f6ec; --bad: #d23c2a; --bad-bg: #fcebe8; --run: #2156d8; --run-bg: #e8eefc;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f0f10; --panel: #17171a; --ink: #ededea; --ink-2: #a6a6a0; --ink-3: #6b6b66; --line: #26262a; --soft: #1e1e22;
+      --ok-bg: #0f2a1b; --bad-bg: #2d1411; --run-bg: #121d38; --run: #6f94ff; --ok: #34d399; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+  button, input, textarea { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+  aside { border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .brand b { font-size: 16px; letter-spacing: -.01em; }
+  .brand span { color: var(--ink-3); font-size: 12.5px; }
+  .mark { width: 26px; height: 26px; border-radius: 7px; background: var(--ink); display: grid; place-items: center; }
+  .new { margin: 14px 16px 6px; padding: 10px 14px; border-radius: 9px; border: 0; background: var(--ink); color: var(--bg); font-weight: 600; cursor: pointer; }
+  .new:hover { opacity: .9; }
+  .list { overflow: auto; padding: 8px; flex: 1; }
+  .item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 11px 12px; border-radius: 9px; cursor: pointer; }
+  .item:hover { background: var(--soft); }
+  .item[aria-current="true"] { background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+  .item .t { font-weight: 550; display: flex; gap: 8px; align-items: baseline; }
+  .item .t .id { color: var(--ink-3); font: 12px var(--mono); }
+  .item .m { color: var(--ink-3); font-size: 12.5px; margin-top: 3px; display: flex; gap: 10px; }
+  .pill { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; text-transform: capitalize; }
+  .pill.queued { background: var(--soft); color: var(--ink-2); }
+  .pill.running { background: var(--run-bg); color: var(--run); }
+  .pill.fixed { background: var(--ok-bg); color: var(--ok); }
+  .pill.failed { background: var(--bad-bg); color: var(--bad); }
+  main { padding: 32px clamp(20px, 4vw, 56px); min-width: 0; }
+  .empty { color: var(--ink-3); margin-top: 18vh; text-align: center; }
+  .empty h2 { color: var(--ink); font-size: 22px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h1 { font-size: 26px; letter-spacing: -.025em; margin: 6px 0 4px; line-height: 1.2; }
+  .sub { color: var(--ink-2); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 26px 0 28px; }
+  .stage { min-width: 0; padding: 10px 12px 11px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .stage .n { font: 11px var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .stage .l { font-weight: 600; margin-top: 2px; }
+  .stage .s { font-size: 12px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage.start { border-color: var(--run); box-shadow: 0 0 0 3px var(--run-bg); }
+  .stage.start .s::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--run); margin-right: 6px; animation: pulse 1.2s infinite; }
+  .stage.done { background: var(--ok-bg); border-color: transparent; } .stage.done .l { color: var(--ok); }
+  .stage.fail { background: var(--bad-bg); border-color: transparent; } .stage.fail .l { color: var(--bad); }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .card h3 { margin: 0; padding: 14px 18px; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--line); font-weight: 600; display: flex; justify-content: space-between; }
+  .log { font: 12.5px/1.55 var(--mono); padding: 10px 0; max-height: 62vh; overflow: auto; }
+  .log div { padding: 3px 18px; display: grid; grid-template-columns: 62px 1fr; gap: 10px; white-space: pre-wrap; word-break: break-word; }
+  .log time { color: var(--ink-3); }
+  .log .step { font-weight: 700; } .log .step.done { color: var(--ok); } .log .step.fail { color: var(--bad); } .log .step.start { color: var(--run); }
+  .log .tool { color: var(--ink-2); }
+  .log .agent { color: var(--ink); font-family: var(--sans); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .facts div { padding: 14px 18px; } .facts div + div { border-left: 1px solid var(--line); }
+  .facts b { display: block; font-size: 20px; letter-spacing: -.02em; }
+  .facts span { color: var(--ink-3); font-size: 12px; }
+  .sec { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .sec:last-child { border: 0; }
+  .sec .k { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-bottom: 4px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .shots figure { margin: 0; } .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .shots figcaption { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+  a.pr { display: inline-flex; gap: 8px; align-items: center; background: var(--ok); color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 9px; font-weight: 600; }
+  .retry { border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); background: var(--panel); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  form { padding: 22px; display: grid; gap: 14px; }
+  form h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+  label { display: grid; gap: 5px; font-weight: 550; font-size: 13px; }
+  label small { color: var(--ink-3); font-weight: 400; }
+  input, textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 9px; padding: 9px 11px; }
+  input:focus, textarea:focus { outline: 2px solid var(--run); outline-offset: -1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .actions button { padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line); background: none; cursor: pointer; font-weight: 600; }
+  .actions button[type=submit] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } .list { max-height: 34vh; } .grid { grid-template-columns: 1fr; } .pipe { grid-template-columns: repeat(5, minmax(90px, 1fr)); overflow-x: auto; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="mark"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M8 17l5 5L24 10" stroke="#34d399" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>fixloop</b><br><span>bug report in · verified PR out</span></div>
+    </div>
+    <button class="new" id="newBtn">+ Report a bug</button>
+    <nav class="list" id="list" aria-label="Bugs"></nav>
+  </aside>
+  <main id="main"><div class="empty"><h2>No bug selected</h2>Report a bug and watch an agent reproduce, fix, test, verify and open the pull request.</div></main>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2>Report a bug</h2>
+    <label>Title <input name="title" required placeholder="Deleting a todo removes the wrong item"></label>
+    <label>Steps to reproduce <textarea name="steps" rows="4" required placeholder="1. Add three todos: A, B, C&#10;2. Click delete on A"></textarea></label>
+    <div class="row">
+      <label>Expected <input name="expected" placeholder="A is removed"></label>
+      <label>Actual <input name="actual" placeholder="B is removed"></label>
+    </div>
+    <label>Page <small>path in the app</small><input name="url" value="/"></label>
+    <div class="actions"><button type="button" id="cancel">Cancel</button><button type="submit">Send to fixloop</button></div>
+  </form>
+</dialog>
+
+<script>
+const STAGES = [['worktree', 'Isolate'], ['fix', 'Reproduce + fix'], ['tests', 'Tests'], ['verify', 'Verify'], ['pr', 'Pull request']];
+let bugs = [];
+let current = null;
+const $ = (s) => document.querySelector(s);
+const md = (s) => String(s ?? '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
+const dur = (ms) => ms < 60000 ? `${Math.round(ms / 1000)}s` : `${(ms / 60000).toFixed(1)}m`;
+
+async function load() {
+  bugs = await (await fetch('/api/bugs')).json();
+  if (!current && bugs[0]) current = bugs[0].id;
+  render();
+}
+
+function renderList() {
+  $('#list').innerHTML = bugs.map((b) => `
+    <button class="item" data-id="${b.id}" aria-current="${b.id === current}">
+      <div class="t"><span class="id">#${b.id}</span>${esc(b.title)}</div>
+      <div class="m"><span class="pill ${b.status}">${b.status}</span><span>${ago(b.createdAt)}</span>${b.costUsd ? `<span>$${b.costUsd.toFixed(2)}</span>` : ''}</div>
+    </button>`).join('') || '<p style="color:var(--ink-3);padding:12px">No bugs yet.</p>';
+}
+
+function stageState(bug, key) {
+  const evs = bug.events.filter((e) => e.kind === 'step' && e.step === key);
+  const last = evs.at(-1);
+  return last ? { status: last.status, text: last.text } : { status: 'idle', text: '' };
+}
+
+function renderDetail() {
+  const bug = bugs.find((b) => b.id === current);
+  if (!bug) return;
+  const r = bug.result;
+  const shots = (r?.screenshots || []).filter((s) => /before|after/.test(s));
+  const err = bug.events.find((e) => e.step === 'error');
+  $('#main').innerHTML = `
+    <div class="sub"><span class="pill ${bug.status}">${bug.status}</span><span>#${bug.id}</span><span>${ago(bug.createdAt)}</span>
+      ${bug.attempts ? `<span>attempt ${bug.attempts}</span>` : ''}
+      ${bug.status === 'failed' ? `<button class="retry" data-retry="${bug.id}">Retry</button>` : ''}</div>
+    <h1>${esc(bug.title)}</h1>
+    <div class="pipe">${STAGES.map(([k, l], i) => { const s = stageState(bug, k); return `
+      <div class="stage ${s.status}"><div class="n">0${i + 1}</div><div class="l">${l}</div><div class="s" title="${esc(s.text)}">${esc(s.text) || (s.status === 'idle' ? '—' : '')}</div></div>`; }).join('')}</div>
+    <div class="grid">
+      <section class="card"><h3>Agent timeline <span>${bug.events.length} events</span></h3>
+        <div class="log" id="log">${bug.events.map(line).join('')}</div></section>
+      <section class="card"><h3>Result</h3>
+        <div class="facts">
+          <div><b>${r ? dur(r.durationMs) : '…'}</b><span>time</span></div>
+          <div><b>$${(bug.costUsd || 0).toFixed(2)}</b><span>model cost</span></div>
+          <div><b>${bug.attempts || 0}</b><span>attempts</span></div>
+        </div>
+        ${r?.prUrl ? `<div class="sec"><a class="pr" href="${esc(r.prUrl)}" target="_blank" rel="noopener">View pull request →</a></div>` : r?.commit ? `<div class="sec"><div class="k">Branch</div><code>${esc(r.branch)}</code> @ <code>${esc(r.commit.slice(0, 7))}</code></div>` : ''}
+        ${r?.rootCause ? `<div class="sec"><div class="k">Root cause</div>${esc(r.rootCause)}</div>` : ''}
+        ${r?.fix ? `<div class="sec"><div class="k">Fix</div>${esc(r.fix)}${r.testAdded ? `<br><small style="color:var(--ink-3)">test: ${esc(r.testAdded)}</small>` : ''}</div>` : ''}
+        ${r?.evidence ? `<div class="sec"><div class="k">Independent verification · ${esc(r.verdict)}</div>${esc(r.evidence)}</div>` : ''}
+        ${shots.length ? `<div class="sec"><div class="k">Evidence</div><div class="shots">${shots.sort().reverse().map((s) => `<figure><a href="/runs/bug-${bug.id}/screenshots/${esc(s)}" target="_blank"><img src="/runs/bug-${bug.id}/screenshots/${esc(s)}" alt="${esc(s)}"></a><figcaption>${/before/.test(s) ? 'Before (bug reproduced)' : 'After (fresh deploy)'}</figcaption></figure>`).join('')}</div></div>` : ''}
+        ${err ? `<div class="sec"><div class="k">Error</div><pre style="white-space:pre-wrap;margin:0;font:12px var(--mono)">${esc(err.text)}</pre></div>` : ''}
+        <div class="sec"><div class="k">Report</div><div style="white-space:pre-wrap">${esc(bug.steps)}</div>${bug.expected ? `<p style="margin:8px 0 0"><b>Expected:</b> ${esc(bug.expected)}</p>` : ''}</div>
+      </section>
+    </div>`;
+  const log = $('#log');
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+function line(e) {
+  const t = new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const body = e.kind === 'step' ? `<span class="step ${e.status}">${e.step} · ${e.status}</span>${e.text ? ` — ${esc(e.text)}` : ''}` : `<span class="${e.kind}">${esc(md(e.text))}</span>`;
+  return `<div><time>${t}</time><span>${body}</span></div>`;
+}
+
+function render() { renderList(); renderDetail(); }
+
+$('#list').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { current = Number(b.dataset.id); render(); } });
+$('#main').addEventListener('click', async (e) => { const id = e.target.dataset.retry; if (id) { await fetch(`/api/bugs/${id}/retry`, { method: 'POST' }); load(); } });
+$('#newBtn').onclick = () => $('#dlg').showModal();
+$('#cancel').onclick = () => $('#dlg').close();
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  const r = await fetch('/api/bugs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const bug = await r.json();
+  e.target.reset();
+  $('#dlg').close();
+  current = bug.id;
+  load();
+});
+
+const es = new EventSource('/api/events');
+es.onmessage = (m) => {
+  const msg = JSON.parse(m.data);
+  if (msg.type === 'bug') {
+    const i = bugs.findIndex((b) => b.id === msg.bug.id);
+    i >= 0 ? (bugs[i] = msg.bug) : bugs.unshift(msg.bug);
+    render();
+  } else if (msg.type === 'event') {
+    const bug = bugs.find((b) => b.id === msg.id);
+    if (bug) { bug.events.push(msg.event); if (bug.id === current) renderDetail(); }
+  }
+};
+load();
+setInterval(renderList, 30000);
+</script>
+</body>
+</html>
